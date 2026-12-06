@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Smarter Than a 5th Grader? Lake Tomahawk Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: party game night, a winter evening at the lake
+   IDEA: a schoolhouse chalkboard set up by a frozen lake
+   PICTURE: night lake scene with pines, cabin and falling snow under a chalkboard stage
+   COLOUR and TYPE: lake-night blue, chalkboard green, school-bus yellow accent; Fredoka + Nunito
+   LAYOUT: host = header, big stage, controls; phone = status strip, one big card */
+:root{--night:#0b1834;--deep:#132a55;--chalk:#1f3d33;--chalk2:#26493d;--bus:#f6b90b;--snow:#f3f7fc;--ink:#0b1834;--muted:#a9b8d6;
+--a:#c93a3a;--b:#2a68c4;--c:#1d8551;--d:#b9620a;--ok:#2fbf71;--bad:#e5484d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(#060f24,var(--night) 45%,var(--deep));color:var(--snow);font:600 17px/1.4 Nunito,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px;color:inherit;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--bus);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.btn{background:var(--bus);color:var(--ink);font-family:Fredoka;font-weight:700;font-size:1.15em;box-shadow:0 5px 0 #a87a00}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a87a00}
+.ghost{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25)}
+input{font:inherit;font-size:18px;width:100%;padding:14px 16px;border-radius:12px;border:3px solid #c9d4ea;background:#fff;color:var(--ink)}
+[hidden]{display:none!important}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.view{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
+.scene{position:fixed;left:0;right:0;bottom:0;width:100%;height:28vh;z-index:0;pointer-events:none}
+.chalk{background:radial-gradient(ellipse at 30% 20%,var(--chalk2),var(--chalk));border:clamp(8px,1.2vmin,18px) solid #8a5a2b;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 0 60px rgba(0,0,0,.35)}
+.tag{display:inline-block;background:var(--bus);color:var(--ink);font-family:Fredoka;font-weight:700;border-radius:999px;padding:.2em .8em}
+.muted{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg class="scene" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d5a8c"/><stop offset="1" stop-color="#173a66"/></linearGradient>
+    <g id="pine"><path d="M0-90 L22-40 H10 L30 0 H-30 L-10-40 H-22Z" fill="#0c2a24"/><path d="M0-90 L12-62 L4-60 Z" fill="#e9f1fb" opacity=".8"/><rect x="-4" y="0" width="8" height="12" fill="#3a2614"/></g>
+  </defs>
+  <path d="M0 170 Q200 110 420 150 T860 140 T1250 130 T1600 150 V300 H0Z" fill="#0e2346"/>
+  <path d="M0 200 Q300 160 600 190 T1200 180 T1600 195 V300 H0Z" fill="#e8eff8"/>
+  <ellipse cx="820" cy="250" rx="700" ry="46" fill="url(#ice)"/>
+  <g transform="translate(250 205)"><rect x="-46" y="-40" width="92" height="44" fill="#5a3a1e"/><path d="M-58-38 L0-78 L58-38Z" fill="#e8eff8"/><rect x="-14" y="-28" width="22" height="18" fill="#ffd36b"/><rect x="18" y="-18" width="16" height="22" fill="#2b1a0b"/></g>
+  <use href="#pine" x="90" y="210"/><use href="#pine" x="140" y="218" transform="scale(1)"/><use href="#pine" x="380" y="206"/><use href="#pine" x="430" y="214"/>
+  <use href="#pine" x="1150" y="206"/><use href="#pine" x="1210" y="214"/><use href="#pine" x="1470" y="208"/><use href="#pine" x="1530" y="216"/>
+</svg>
+
+<!-- HOME -->
+<section id="home" class="view" hidden>
+<style>
+#home,#join{display:grid;place-items:center;padding:24px 18px 30vh}
+.hero{max-width:680px;width:100%;text-align:center;display:grid;gap:22px}
+.logo{display:grid;gap:8px}
+.logo .q{font-size:clamp(20px,4.6vw,30px);color:var(--muted)}
+.logo h1{font-size:clamp(40px,9vw,72px);text-shadow:0 4px 0 #000a}
+.logo h1 b{color:var(--bus)}
+.logo .ed{justify-self:center;font-size:clamp(16px,3.6vw,22px)}
+.choices{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.choice{padding:22px;text-align:left;display:grid;gap:6px}
+.choice h2{font-size:28px;color:var(--ink)}
+.choice span{font-weight:600;color:#2c2c2c;font-size:15px}
+.choice.alt{background:var(--snow);box-shadow:0 5px 0 #9fb0cc}
+.how{text-align:left;padding:18px 20px;font-size:15px}
+.how h3{font-size:20px;margin-bottom:6px;color:var(--bus)}
+.how ul{margin:0;padding-left:20px;display:grid;gap:4px}
+</style>
+<div class="hero">
+  <div class="logo"><div class="q f">Are you</div><h1>Smarter Than a <b>5th Grader?</b></h1><span class="tag ed">Lake Tomahawk Edition</span></div>
+  <div class="choices">
+    <button class="btn choice" id="goHost"><h2>Host a game</h2><span>Use the TV or laptop everyone can see.</span></button>
+    <button class="btn choice alt" id="goJoin"><h2>Join a game</h2><span>Use your phone. You need the room code.</span></button>
+  </div>
+  <div class="chalk how"><h3>How to play</h3><ul>
+    <li>One big screen hosts. Everyone else plays on their phone.</li>
+    <li>10 questions climb from 1st grade to 5th grade.</li>
+    <li>Answer fast. Quicker right answers earn more points.</li>
+    <li>Each player gets one Peek and one Save.</li>
+    <li>The last question is a 5th grade bonus. Bet your points!</li>
+  </ul></div>
+</div>
+</section>
+
+<!-- JOIN FORM -->
+<section id="join" class="view" hidden>
+<style>
+.jcard{width:min(100%,440px);padding:26px 22px;display:grid;gap:16px}
+.jcard h2{font-size:34px;text-align:center}
+.jcard label{display:grid;gap:6px;font-size:16px}
+#jcode{text-transform:uppercase;letter-spacing:.3em;font-family:Fredoka;font-weight:700;font-size:30px;text-align:center}
+.err{background:#5c1518;border:2px solid var(--bad);border-radius:12px;padding:10px 14px;font-size:15px}
+</style>
+<form class="chalk jcard" id="jform" novalidate>
+  <h2>Join a game</h2>
+  <label>Room code (on the big screen)<input id="jcode" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="ABCD"></label>
+  <label>Your nickname<input id="jname" maxlength="12" autocomplete="nickname" placeholder="Up to 12 letters"></label>
+  <div class="err" id="jerr" hidden></div>
+  <button class="btn" type="submit">Join</button>
+  <button class="ghost" type="button" id="jback">Back</button>
+</form>
+</section>
+
+<!-- HOST -->
+<section id="host" class="view" hidden>
+<style>
+#host{display:grid;grid-template-rows:auto 1fr auto;height:100vh;height:100dvh;padding:clamp(10px,1.6vmin,28px);gap:clamp(8px,1.4vmin,22px);font-size:clamp(14px,2.1vmin,40px)}
+.hbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.hlogo{font-family:Fredoka;font-weight:700;font-size:1.3em}.hlogo b{color:var(--bus)}.hlogo small{display:block;font-size:.6em;color:var(--muted);font-weight:600}
+.hjoin{background:rgba(0,0,0,.35);border-radius:14px;padding:.3em .8em;text-align:right;font-size:.85em}
+.hjoin:empty{display:none}
+.hjoin b{font-family:Fredoka;color:var(--bus);font-size:1.5em;letter-spacing:.12em}
+.stage{display:grid;place-items:center;min-height:0;position:relative}
+.board{width:min(100%,1700px);max-height:100%;padding:clamp(14px,2.4vmin,48px);display:grid;gap:clamp(10px,1.8vmin,32px);overflow:hidden}
+.hctl{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;font-size:max(15px,.7em);position:relative;z-index:2}
+.hctl button{min-height:44px;padding:6px 16px}
+.net{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#5c1518;border:2px solid var(--bad);padding:8px 16px;border-radius:12px;z-index:9;font-size:16px}
+/* lobby */
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(14px,3vmin,60px);align-items:start}
+.steps{display:grid;gap:.6em}
+.steps h2{font-size:2.2em}
+.steps ol{margin:0;padding-left:1.3em;display:grid;gap:.4em;font-size:1.05em}
+.url{font-family:Fredoka;color:var(--bus);word-break:break-all}
+.bigcode{font-family:Fredoka;font-weight:700;font-size:4.2em;letter-spacing:.14em;color:var(--bus);line-height:1;text-shadow:0 5px 0 #0006}
+.qr{background:#fff;padding:.5em;border-radius:12px;width:max-content}
+.qr img,.qr canvas{display:block;width:clamp(120px,22vmin,420px)!important;height:auto!important}
+.plist{display:flex;flex-wrap:wrap;gap:.5em;align-content:flex-start;min-height:4em}
+.chip{display:inline-flex;align-items:center;gap:.4em;padding:.35em .8em;border-radius:999px;background:rgba(255,255,255,.12);font-family:Fredoka;font-weight:600;font-size:1.05em;animation:pop .35s}
+.chip i{width:.8em;height:.8em;border-radius:50%;display:inline-block}
+.chip.off{opacity:.4}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.pcount{font-size:1.4em}
+@media (max-aspect-ratio:1/1){.lobby{grid-template-columns:1fr}}
+/* question */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap}
+.qhead .tag{font-size:1.1em}
+.qtext{font-family:Fredoka;font-weight:600;font-size:2.5em;line-height:1.15;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.4vmin,24px)}
+.opt{display:flex;align-items:center;gap:.6em;padding:.55em .7em;border-radius:16px;font-family:Fredoka;font-weight:600;font-size:1.7em;color:#fff;box-shadow:0 6px 0 #0005;transition:opacity .4s,transform .4s;position:relative}
+.opt .L{flex:none;width:1.6em;height:1.6em;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:.85em}
+.opt .cnt{margin-left:auto;font-size:.8em;background:#0006;border-radius:999px;padding:.05em .6em}
+.oA{background:var(--a)}.oB{background:var(--b)}.oC{background:var(--c)}.oD{background:var(--d)}
+.opt.dim{opacity:.28}.opt.win{transform:scale(1.03);outline:6px solid #fff}
+@media (max-aspect-ratio:1/1){.opts{grid-template-columns:1fr}}
+.tbar{height:clamp(10px,1.4vmin,22px);border-radius:999px;background:#0005;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--bus);width:100%}
+.tbar.low i{background:var(--bad)}
+.ans{display:flex;flex-wrap:wrap;gap:.4em;align-items:center;font-size:.9em}
+/* intro */
+.intro{text-align:center;display:grid;gap:.4em;padding:1em 0}
+.intro .g{font-size:6em;color:var(--bus);text-shadow:0 6px 0 #0006;animation:pop .5s}
+.intro .s{font-size:2.6em}
+/* scores */
+.lb{display:grid;gap:.45em}
+.lbr{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:.6em;font-family:Fredoka;font-size:1.35em}
+.lbr .bar{height:1.5em;border-radius:10px;display:flex;align-items:center;padding:0 .5em;white-space:nowrap;overflow:hidden;min-width:5em;transition:width .8s}
+.lbr .rk{color:var(--bus);text-align:right}
+.lbr .sc{font-variant-numeric:tabular-nums}
+.delta{font-size:.8em;color:var(--ok)}.delta.neg{color:var(--bad)}
+.res{display:flex;flex-wrap:wrap;gap:.45em}
+.res .chip{font-size:.95em}
+.res .chip em{font-style:normal;color:var(--ok)}.res .chip em.no{color:var(--bad)}
+.ok{color:var(--ok)}.no{color:var(--bad)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:1em;text-align:center}
+.pod{border-radius:14px 14px 0 0;padding:.6em .4em;font-family:Fredoka}
+.pod b{display:block;font-size:1.5em}.pod span{font-size:1.1em}
+.p1{background:var(--bus);color:var(--ink);min-height:9em}.p2{background:#c9d4ea;color:var(--ink);min-height:7em}.p3{background:#c98a52;color:var(--ink);min-height:5.5em}
+.verd{font-size:.75em;font-family:Nunito;display:block;margin-top:.3em}
+</style>
+<div class="hbar">
+  <div class="hlogo">Smarter Than a <b>5th Grader?</b><small>Lake Tomahawk Edition</small></div>
+  <div class="hjoin" id="hjoin"></div>
+</div>
+<div class="stage"><div class="chalk board" id="board"></div></div>
+<div class="hctl">
+  <button class="ghost" id="hAuto">Auto advance: On</button>
+  <button class="ghost" id="hMute">Sound: On</button>
+  <button class="ghost" id="hFull">Full screen</button>
+  <button class="ghost" id="hEnd">End game</button>
+  <button class="btn" id="hNext">Next</button>
+</div>
+<div class="net" id="net" hidden></div>
+</section>
+
+<!-- PLAYER -->
+<section id="play" class="view" hidden>
+<style>
+#play{display:grid;grid-template-rows:auto 1fr;padding:12px 12px 20px;gap:12px;max-width:620px;margin:0 auto}
+.pstrip{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(0,0,0,.35);border-radius:14px;padding:10px 14px;font-family:Fredoka}
+.pstrip b{font-size:20px}.pstrip .sc{color:var(--bus);font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pcard{padding:20px 16px;display:grid;gap:14px;align-content:start}
+.pcard h2{font-size:30px;text-wrap:balance}
+.pcard .big{font-size:44px;color:var(--bus);font-family:Fredoka;font-weight:700}
+.pq{font-family:Fredoka;font-weight:600;font-size:21px;line-height:1.2}
+.pbtns{display:grid;gap:10px}
+.pbtn{display:flex;align-items:center;gap:12px;text-align:left;font-family:Fredoka;font-weight:600;font-size:21px;min-height:66px;color:#fff;box-shadow:0 5px 0 #0006}
+.pbtn .L{flex:none;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center}
+.pbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #0006}
+.pbtn.picked{outline:5px solid #fff}.pbtn.dim{opacity:.3}
+.life{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.life button{font-size:16px;min-height:52px}
+.life .on{background:var(--bus);color:var(--ink)}
+.note{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:15px}
+.banner{background:#5c1518;border:2px solid var(--bad);border-radius:12px;padding:10px 12px;font-size:15px}
+.wbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wbtns button{font-size:15px;padding:8px 4px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--bus);height:40px}
+.verdict{font-size:30px;line-height:1.15}
+</style>
+<div class="pstrip"><b id="pname"></b><span id="prank" class="muted"></span><span class="sc" id="pscore"></span></div>
+<div class="chalk pcard" id="pcard"></div>
+</section>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ---------------- question bank: [grade, subject, question, correct, wrong, wrong, wrong] ---------------- */
+const QB=[
+[1,'Math','What is 8 + 7?','15','14','16','13'],
+[1,'Math','How many cents are in a quarter?','25','20','50','10'],
+[1,'Math','What number comes right after 99?','100','98','110','1,000'],
+[1,'Math','What is 13 - 6?','7','6','8','9'],
+[1,'Math','Which number is the greatest?','98','89','97','79'],
+[1,'Math','How many dimes make one dollar?','10','5','20','100'],
+[1,'Math','What is half of 10?','5','2','4','20'],
+[1,'Math','How many minutes are in one hour?','60','100','30','24'],
+[1,'Math','What shape is a stop sign?','Octagon','Hexagon','Pentagon','Square'],
+[1,'Science','Which of these animals is a mammal?','Whale','Shark','Salmon','Octopus'],
+[1,'Science','How many legs does a spider have?','8','6','10','4'],
+[1,'Science','What do plants need from the sky to make their own food?','Sunlight','Moonlight','Clouds','Stars'],
+[1,'Science','Which of these animals hatches from an egg?','Turtle','Dog','Horse','Rabbit'],
+[1,'Science','What is the closest star to Earth?','The Sun','The North Star','Sirius','The Moon'],
+[1,'Science','What is a baby frog called?','Tadpole','Kit','Cub','Fawn'],
+[1,'Spelling','Which word rhymes with "lake"?','Cake','Lack','Leak','Like'],
+[1,'Language','Which word is the opposite of "quiet"?','Loud','Soft','Calm','Still'],
+[1,'Spelling','How many vowels are in the word "snowman"?','2','1','3','4'],
+[1,'Language','Which letter comes right before M in the alphabet?','L','N','K','O'],
+[1,'Language','What is the plural of "mouse"?','Mice','Mouses','Meese','Mousen'],
+[1,'Social Studies','Which holiday is on July 4th in the United States?','Independence Day','Memorial Day','Labor Day','Flag Day'],
+[1,'Calendar','Which month comes right after September?','October','November','August','December'],
+
+[2,'Geography','How many continents are there on Earth?','7','5','6','8'],
+[2,'Science','What is the largest planet in our solar system?','Jupiter','Saturn','Neptune','Earth'],
+[2,'Calendar','How many days are in a leap year?','366','365','364','367'],
+[2,'Math','What is 47 + 38?','85','75','84','95'],
+[2,'Math','In the number 342, what is the place value of the 4?','Tens','Ones','Hundreds','Thousands'],
+[2,'Calendar','How many months of the year have 31 days?','7','5','6','8'],
+[2,'Language','Which of these words is a noun?','Lake','Swim','Happy','Quickly'],
+[2,'Language','What is the past tense of "run"?','Ran','Runned','Runs','Running'],
+[2,'Science','What is a group of fish called?','A school','A herd','A flock','A pack'],
+[2,'Science','At what temperature does water freeze in Fahrenheit?','32 degrees','0 degrees','10 degrees','50 degrees'],
+[2,'Science','Which part of a plant soaks up water from the soil?','Roots','Leaves','Petals','Seeds'],
+[2,'History','Who was the first President of the United States?','George Washington','Abraham Lincoln','Thomas Jefferson','John Adams'],
+[2,'Geography','Which ocean is the largest?','Pacific','Atlantic','Indian','Arctic'],
+[2,'Geography','What is the capital of Ohio?','Columbus','Cleveland','Cincinnati','Toledo'],
+[2,'Math','How many sides does a hexagon have?','6','5','8','7'],
+[2,'Math','What is 100 - 37?','63','73','67','53'],
+[2,'Science','What are the three states of matter?','Solid, liquid, gas','Hot, warm, cold','Rock, water, air','Ice, snow, rain'],
+[2,'Spelling','Which word is spelled correctly?','Because','Becuase','Becaus','Beacuse'],
+[2,'Science','How many legs does an insect have?','6','8','4','10'],
+[2,'Science','Which animal eats only plants?','Deer','Wolf','Eagle','Bear'],
+[2,'Math','The minute hand points to the 6. What time is it?','Half past the hour','Quarter past','Quarter to','On the hour'],
+[2,'Language','What do you call a word that means the same as another word?','Synonym','Antonym','Homophone','Pronoun'],
+
+[3,'Math','What is 7 x 8?','56','54','48','64'],
+[3,'Math','What is 9 x 6?','54','56','45','63'],
+[3,'Math','You eat 3 slices of a pizza cut into 8. What fraction is left?','5/8','3/8','5/3','3/5'],
+[3,'Math','Round 467 to the nearest hundred.','500','400','470','460'],
+[3,'Math','A rug is 4 feet long and 3 feet wide. What is its area?','12 square feet','7 square feet','14 square feet','24 square feet'],
+[3,'Science','Which planet is closest to the Sun?','Mercury','Venus','Mars','Earth'],
+[3,'Science','What force pulls things down toward the Earth?','Gravity','Magnetism','Friction','Wind'],
+[3,'Geography','The Ohio River flows into which river?','Mississippi River','Missouri River','Hudson River','Colorado River'],
+[3,'Geography','Which Great Lake touches Ohio?','Lake Erie','Lake Michigan','Lake Huron','Lake Superior'],
+[3,'Science','What do we call an animal that is active at night?','Nocturnal','Diurnal','Dormant','Migratory'],
+[3,'Science','What is it called when animals sleep through the winter?','Hibernation','Migration','Camouflage','Adaptation'],
+[3,'Science','Which gas do plants take in from the air to make food?','Carbon dioxide','Oxygen','Helium','Hydrogen'],
+[3,'Language','Which word is the adjective? "The icy lake sparkled."','Icy','Lake','Sparkled','The'],
+[3,'Language','What is the plural of "wolf"?','Wolves','Wolfs','Wolfes','Wolf'],
+[3,'History','Which document begins with the words "We the People"?','The U.S. Constitution','The Declaration of Independence','The Gettysburg Address','The Bill of Rights'],
+[3,'Math','Which of these is a prime number?','7','9','15','21'],
+[3,'Math','How many feet are in a yard?','3','12','10','5'],
+[3,'Geography','What do you call land surrounded by water on all sides?','Island','Peninsula','Delta','Canyon'],
+[3,'Science','What is a baby kangaroo called?','Joey','Kit','Cub','Calf'],
+[3,'Math','A square has sides of 5 inches. What is its perimeter?','20 inches','25 inches','10 inches','15 inches'],
+[3,'Math','How many inches are in a foot?','12','10','3','36'],
+[3,'Geography','How many states are in the United States?','50','48','52','51'],
+
+[4,'Math','What is 144 divided by 12?','12','11','14','13'],
+[4,'Math','What is 3/4 written as a decimal?','0.75','0.34','0.25','0.7'],
+[4,'Math','How many degrees are in a right angle?','90','180','45','360'],
+[4,'Math','Which fraction is equal to 1/2?','4/8','2/3','3/5','5/8'],
+[4,'Math','What number is the Roman numeral XL?','40','60','90','15'],
+[4,'Science','What is the largest organ of the human body?','Skin','Liver','Brain','Heart'],
+[4,'Science','What kind of rock forms when lava or magma cools?','Igneous','Sedimentary','Metamorphic','Fossil'],
+[4,'Science','What is it called when liquid water turns into vapor?','Evaporation','Condensation','Precipitation','Erosion'],
+[4,'Science','Which blood vessels carry blood away from the heart?','Arteries','Veins','Nerves','Tendons'],
+[4,'Ohio History','In what year did Ohio become a state?','1803','1776','1812','1836'],
+[4,'Ohio History','Which Ohio-born astronaut was the first person to walk on the Moon?','Neil Armstrong','John Glenn','Buzz Aldrin','Sally Ride'],
+[4,'Ohio History','Which brothers from Dayton, Ohio, built the first successful airplane?','The Wright brothers','The Mayo brothers','The Grimm brothers','The Jonas brothers'],
+[4,'Language','What part of speech is the word "quickly"?','Adverb','Adjective','Verb','Noun'],
+[4,'Language','What is the prefix in the word "unhappy"?','un','happy','y','hap'],
+[4,'Language','Which word sounds the same as "pair"?','Pear','Peer','Pour','Pier'],
+[4,'Science','Which of these lets electricity flow through it best?','Copper','Rubber','Wood','Glass'],
+[4,'Math','How many centimeters are in a meter?','100','10','1,000','12'],
+[4,'Math','What is a shape with 5 sides called?','Pentagon','Hexagon','Octagon','Quadrilateral'],
+[4,'Science','Which planet is called the Red Planet?','Mars','Jupiter','Venus','Mercury'],
+[4,'History','Which explorer sailed across the Atlantic in 1492?','Christopher Columbus','Ferdinand Magellan','Henry Hudson','Hernan Cortes'],
+[4,'Geography','Which U.S. state is the largest by area?','Alaska','Texas','California','Montana'],
+[4,'Math','What is 25 x 4?','100','80','125','90'],
+
+[5,'Math','What is 2/3 + 1/6?','5/6','3/9','3/6','1/2'],
+[5,'Math','What is 15% of 200?','30','15','20','45'],
+[5,'Math','A cube has 3-inch sides. What is its volume?','27 cubic inches','9 cubic inches','18 cubic inches','81 cubic inches'],
+[5,'Math','What is 0.6 x 0.5?','0.3','3.0','0.03','1.1'],
+[5,'Math','Using order of operations, what is 3 + 4 x 2?','11','14','10','24'],
+[5,'Math','What is the least common multiple of 4 and 6?','12','24','2','10'],
+[5,'Science','Which planet is the hottest in our solar system?','Venus','Mercury','Mars','Jupiter'],
+[5,'Science','What is the chemical symbol for gold?','Au','Ag','Go','Gd'],
+[5,'Science','What do you call an animal with no backbone?','Invertebrate','Vertebrate','Amphibian','Mammal'],
+[5,'Science','What is the outermost layer of the Earth called?','Crust','Mantle','Outer core','Inner core'],
+[5,'Government','How many U.S. Senators does each state have?','2','1','4','It depends on population'],
+[5,'History','Who wrote most of the Declaration of Independence?','Thomas Jefferson','Benjamin Franklin','John Adams','George Washington'],
+[5,'Government','Which branch of government makes the laws?','Legislative','Executive','Judicial','Military'],
+[5,'History','Which country gave the Statue of Liberty to the United States?','France','England','Spain','Italy'],
+[5,'Language','Which word is a synonym for "enormous"?','Gigantic','Tiny','Ancient','Noisy'],
+[5,'Language','What is the simple subject? "The frozen lake cracked loudly."','Lake','Frozen','Cracked','Loudly'],
+[5,'Language','"The snow was a white blanket." What kind of figurative language is this?','Metaphor','Simile','Alliteration','Onomatopoeia'],
+[5,'Science','What is the longest bone in the human body?','Femur','Tibia','Spine','Humerus'],
+[5,'Math','What is the square root of 81?','9','8','7','18'],
+[5,'Math','How many sides does a dodecagon have?','12','10','20','8'],
+[5,'Geography','What is the largest desert in the world?','Antarctica','Sahara','Gobi','Arabian'],
+[5,'History','Which President is on the $5 bill?','Abraham Lincoln','George Washington','Thomas Jefferson','Alexander Hamilton'],
+[5,'History','Which amendment to the Constitution ended slavery?','13th','1st','15th','19th'],
+[5,'Science','Which part of the cell is called the powerhouse of the cell?','Mitochondria','Nucleus','Ribosome','Cell wall'],
+[5,'Science','Which planet is the smallest in our solar system?','Mercury','Mars','Venus','Earth']
+];
+
+/* ---------------- shared helpers ---------------- */
+const PREFIX='lt5g-v1-';
+const L='ABCD', OC=['oA','oB','oC','oD'];
+const QTIME=20000,FTIME=30000,INTRO=3500,REVEAL=8000,SCORES=6000,WAGERT=25000,FREVEAL=10000;
+const GR=['','1st','2nd','3rd','4th','5th'];
+const COLORS=['#f6b90b','#ff7b7b','#6fb6ff','#5fe0a0','#ffa94d','#c79bff','#ff8fd0','#9be15d','#4fd1c5','#f9e07f','#ff6b3d','#a3c4ff','#e2b07a','#7ee7ff','#d0f05f','#ffb3b3'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const r10=n=>Math.round(n/10)*10;
+const fmt=n=>Number(n).toLocaleString('en-US');
+function show(id){for(const v of document.querySelectorAll('.view'))v.hidden=v.id!==id;}
+function cleanName(n){return String(n||'').replace(/[^\p{L}\p{N} ._'-]/gu,'').replace(/\s+/g,' ').trim().slice(0,12);}
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v);}catch(e){return null;}}
+
+/* ---------------- snow ---------------- */
+const cv=$('#snow'),cx=cv.getContext('2d');let flakes=[];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function sizeSnow(){cv.width=innerWidth;cv.height=innerHeight;flakes=Array.from({length:Math.min(140,Math.round(innerWidth/12))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.6,s:.3+Math.random()*1,w:Math.random()*6}));drawSnow();}
+function drawSnow(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(255,255,255,.75)';for(const f of flakes){cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill();}}
+function stepSnow(){for(const f of flakes){f.y+=f.s;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width;}}drawSnow();requestAnimationFrame(stepSnow);}
+addEventListener('resize',sizeSnow);sizeSnow();if(!still)requestAnimationFrame(stepSnow);
+
+/* ---------------- sound (host only) ---------------- */
+let AC=null,mute=false;
+function initAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}}
+function tone(f,d,t0=0,type='triangle',vol=.18){if(!AC||mute)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05);}
+function sfx(n){({join:()=>{tone(660,.12);tone(880,.18,.1)},lock:()=>tone(520,.08,0,'sine',.12),intro:()=>{tone(523,.15);tone(659,.15,.15);tone(784,.3,.3)},
+ tick:()=>tone(1050,.05,0,'square',.05),reveal:()=>{tone(784,.15);tone(988,.35,.14)},win:()=>{[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.25,i*.14))}}[n]||(()=>{}))();}
+
+/* ================= HOST ================= */
+let H=null;
+function hostStart(){
+  initAudio();show('host');
+  H={peer:null,code:'',players:new Map(),phase:'lobby',qs:[],qi:-1,cur:null,ans:new Map(),wagers:new Map(),endsAt:0,dur:0,next:null,hold:false,auto:true,lastSec:-1,ci:0};
+  openHost();setInterval(hostTick,200);renderHost();
+}
+function newCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+function setNet(m){$('#net').hidden=!m;$('#net').textContent=m;}
+function openHost(){
+  if(H.peer){try{H.peer.destroy();}catch(e){}}
+  if(typeof Peer==='undefined'){setNet('The game network did not load. Check the internet connection and refresh.');return;}
+  H.code=newCode();setNet('Opening a room...');
+  const peer=new Peer(PREFIX+H.code);H.peer=peer;
+  peer.on('open',()=>{if(peer!==H.peer)return;setNet('');renderHost();});
+  peer.on('connection',conn=>{
+    conn.on('data',m=>onHostData(conn,m));
+    conn.on('close',()=>onHostClose(conn));
+    conn.on('error',()=>onHostClose(conn));
+  });
+  peer.on('disconnected',()=>{if(peer!==H.peer||peer.destroyed)return;setNet('Reconnecting to the game server...');setTimeout(()=>{try{peer.reconnect();}catch(e){}},1500);});
+  peer.on('error',e=>{if(peer!==H.peer)return;
+    if(e.type==='unavailable-id')openHost();
+    else if(['network','server-error','socket-error','socket-closed','browser-incompatible'].includes(e.type))setNet('Cannot reach the game server. Check the internet connection.');});
+}
+function joinURL(){return location.origin+location.pathname+'?join='+H.code;}
+function list(){return [...H.players.values()];}
+function ranked(){return list().sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));}
+function live(){return list().filter(p=>p.connected);}
+function send(p,m){try{if(p.conn&&p.conn.open)p.conn.send(m);}catch(e){}}
+
+function onHostData(conn,m){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='join'){
+    const name=cleanName(m.name);
+    if(!name){conn.send({t:'error',msg:'Please type a nickname.'});return;}
+    const key=name.toLowerCase();let p=H.players.get(key);
+    if(p&&p.connected&&p.conn&&p.conn!==conn&&p.conn.open){
+      if(H.phase==='lobby'){conn.send({t:'error',msg:'Someone already has that nickname. Try another one.'});return;}
+      const old=p.conn;p.conn=null;try{old.close();}catch(e){}  /* same player rejoining mid-game from a refreshed phone */
+    }
+    if(!p){
+      if(H.players.size>=16){conn.send({t:'error',msg:'This game is full (16 players).'});return;}
+      p={name,key,color:COLORS[H.ci++%COLORS.length],score:0,correct:0,peek:1,save:1,last:null,finalOk:null,prev:0};
+      H.players.set(key,p);sfx('join');
+    }
+    p.conn=conn;p.connected=true;conn.pkey=key;send(p,stateFor(p));renderHost();return;
+  }
+  const p=H.players.get(conn.pkey);if(!p||p.conn!==conn)return;
+  if(m.t==='answer')hostAnswer(p,m);
+  else if(m.t==='peek')hostPeek(p);
+  else if(m.t==='wager')hostWager(p,m);
+}
+function onHostClose(conn){
+  const p=H.players.get(conn.pkey);if(!p||p.conn!==conn)return;
+  p.connected=false;if(H.phase==='lobby')H.players.delete(p.key);
+  renderHost();checkDone();
+}
+function hostAnswer(p,m){
+  const ph=H.phase;if((ph!=='question'&&ph!=='final')||m.q!==H.qi||H.ans.has(p.key))return;
+  const c=Number(m.choice);if(!(c>=0&&c<=3))return;
+  const save=ph==='question'&&!!m.save&&p.save>0;if(save)p.save=0;
+  H.ans.set(p.key,{c,at:Math.max(0,H.endsAt-Date.now()),save});
+  sfx('lock');send(p,stateFor(p));renderHost();checkDone();
+}
+function hostPeek(p){
+  if(H.phase!=='question'||p.peek<1||H.ans.has(p.key))return;
+  const counts=[0,0,0,0];for(const a of H.ans.values())counts[a.c]++;
+  const n=counts.reduce((x,y)=>x+y,0);
+  if(!n){send(p,{t:'peek',none:true});return;}
+  p.peek=0;const top=counts.indexOf(Math.max(...counts));
+  send(p,{t:'peek',top,n,pct:Math.round(counts[top]/n*100)});send(p,stateFor(p));
+}
+function wagerMax(p){return Math.max(p.score,500);}
+function hostWager(p,m){
+  if(H.phase!=='wager')return;
+  const w=Math.max(0,Math.min(wagerMax(p),Math.round(Number(m.amount)||0)));
+  H.wagers.set(p.key,w);send(p,stateFor(p));renderHost();checkDone();
+}
+function checkDone(){
+  const lv=live();if(!lv.length)return;
+  const done=H.phase==='wager'?lv.every(p=>H.wagers.has(p.key)):(H.phase==='question'||H.phase==='final')?lv.every(p=>H.ans.has(p.key)):false;
+  if(done)H.endsAt=Math.min(H.endsAt,Date.now()+900);
+}
+function stateFor(p){
+  const rk=ranked(),ph=H.phase;
+  const s={t:'state',phase:ph,code:H.code,name:p.name,score:p.score,rank:rk.indexOf(p)+1,n:rk.length,peek:p.peek,save:p.save,qi:H.qi,remaining:Math.max(0,H.endsAt-Date.now()),dur:H.dur};
+  if(H.cur&&ph!=='lobby'&&ph!=='end'){
+    const q=H.cur;s.q={num:Math.min(H.qi+1,10),final:H.qi>=10,grade:q.grade,subj:q.subj,pts:q.grade*100};
+    if(['question','final','reveal','freveal'].includes(ph)){s.q.text=q.text;s.q.opts=q.opts;}
+    if(ph==='reveal'||ph==='freveal')s.q.ans=q.ans;
+  }
+  const a=H.ans.get(p.key);s.my=a?{c:a.c,save:a.save}:null;
+  if(['reveal','scores','freveal','end'].includes(ph))s.last=p.last;
+  if(ph==='wager'||ph==='final'){s.wmax=wagerMax(p);s.wager=H.wagers.has(p.key)?H.wagers.get(p.key):null;}
+  if(ph==='end'){s.smart=smarter(p);s.correct=p.correct;s.finalOk=p.finalOk;}
+  return s;
+}
+function broadcast(){for(const p of live())send(p,stateFor(p));}
+function setPhase(ph,dur,next,always){H.phase=ph;H.dur=dur;H.endsAt=Date.now()+dur;H.next=next;H.hold=!always&&!H.auto;H.lastSec=-1;broadcast();renderHost();}
+function advance(){if(H.next){const f=H.next;H.next=null;f();}}
+function hostTick(){
+  if(!H)return;const left=H.endsAt-Date.now();
+  if(H.next&&!H.hold&&left<=0){advance();return;}
+  const tb=$('#tbar');
+  if(tb&&H.dur){const fr=Math.max(0,left)/H.dur;tb.firstElementChild.style.width=(fr*100)+'%';tb.classList.toggle('low',left<5000);}
+  const tt=$('#ttxt');if(tt)tt.textContent=Math.max(0,Math.ceil(left/1000))+'s';
+  if((H.phase==='question'||H.phase==='final')&&left>0&&left<=5000){const s=Math.ceil(left/1000);if(s!==H.lastSec){H.lastSec=s;sfx('tick');}}
+}
+function pickQuestions(){const out=[];for(let g=1;g<=5;g++){const pool=shuffle(QB.filter(q=>q[0]===g));out.push(pool[0],pool[1]);if(g===5)out.push(pool[2]);}return out;}
+function makeQ(raw){const opts=shuffle(raw.slice(3,7));return{grade:raw[0],subj:raw[1],text:raw[2],opts,ans:opts.indexOf(raw[3])};}
+function startGame(){
+  if(!live().length)return;
+  for(const p of list())if(!p.connected)H.players.delete(p.key);
+  for(const p of list())Object.assign(p,{score:0,correct:0,peek:1,save:1,last:null,finalOk:null,prev:0});
+  H.qs=pickQuestions();H.qi=-1;nextQ();
+}
+function nextQ(){
+  H.qi++;if(H.qi>=10)return wagerPhase();
+  H.cur=makeQ(H.qs[H.qi]);H.ans=new Map();sfx('intro');
+  setPhase('intro',INTRO,()=>setPhase('question',QTIME,reveal,true),true);
+}
+function reveal(){
+  const q=H.cur,base=q.grade*100;
+  for(const p of list()){
+    const a=H.ans.get(p.key);let pts=0,ok=false;p.prev=p.score;
+    if(a){ok=a.c===q.ans;if(ok){pts=r10(base*(.5+.5*a.at/QTIME));p.correct++;}else if(a.save)pts=r10(base*.5);}
+    p.score+=pts;p.last={ok,pts,answered:!!a,saved:!!(a&&a.save&&!ok),choice:a?a.c:-1};
+  }
+  sfx('reveal');setPhase('reveal',REVEAL,()=>setPhase('scores',SCORES,nextQ,false),false);
+}
+function wagerPhase(){H.qi=10;H.cur=makeQ(H.qs[10]);H.ans=new Map();H.wagers=new Map();sfx('intro');setPhase('wager',WAGERT,()=>setPhase('final',FTIME,finalReveal,true),true);}
+function finalReveal(){
+  const q=H.cur;
+  for(const p of list()){const a=H.ans.get(p.key),w=H.wagers.get(p.key)||0,ok=!!a&&a.c===q.ans;p.prev=p.score;p.finalOk=ok;p.score=Math.max(0,p.score+(ok?w:-w));p.last={ok,pts:p.score-p.prev,wager:w,answered:!!a,choice:a?a.c:-1};}
+  sfx('reveal');setPhase('freveal',FREVEAL,()=>{sfx('win');setPhase('end',0,null,true);},false);
+}
+function smarter(p){return !!p.finalOk&&p.correct>=7;}
+function toLobby(){for(const p of list())if(!p.connected)H.players.delete(p.key);H.cur=null;H.qi=-1;setPhase('lobby',0,null,true);}
+
+/* ----- host rendering ----- */
+function chip(p,extra=''){return `<span class="chip${p.connected?'':' off'}"><i style="background:${p.color}"></i>${esc(p.name)}${extra}</span>`;}
+function optsHTML(q,reveal,counts){
+  return `<div class="opts">${q.opts.map((o,i)=>`<div class="opt ${OC[i]}${reveal?(i===q.ans?' win':' dim'):''}"><span class="L">${L[i]}</span><span>${esc(o)}</span>${reveal?`<span class="cnt">${counts[i]}</span>`:''}</div>`).join('')}</div>`;
+}
+function renderHost(){
+  if(!H)return;const ph=H.phase,b=$('#board'),q=H.cur;
+  $('#hjoin').innerHTML=H.code&&ph!=='lobby'?`Join: <span class="url">${esc(location.host+location.pathname)}</span><br>Room code <b>${H.code}</b>`:'';
+  $('#hNext').hidden=!H.next||ph==='lobby';
+  $('#hNext').textContent=H.hold?'Next':'Skip';
+  $('#hEnd').hidden=ph==='lobby'||ph==='end';
+  let h='';
+  if(ph==='lobby'){
+    const ps=list();
+    h=`<div class="lobby"><div class="steps"><h2>Grab your phone!</h2>
+      <ol><li>Scan the code, or go to<br><span class="url">${esc(location.host+location.pathname)}</span></li><li>Tap <b>Join a game</b> and type this code:</li></ol>
+      <div class="bigcode">${H.code||'....'}</div><div class="qr" id="qr"></div></div>
+      <div class="steps"><h2 class="pcount">${ps.length?ps.length+' player'+(ps.length>1?'s':'')+' in the room':'Waiting for players...'}</h2>
+      <div class="plist">${ps.map(p=>chip(p)).join('')}</div>
+      <button class="btn" id="startBtn" ${ps.length?'':'disabled'} style="font-size:1.4em;padding:.5em 1.2em;justify-self:start">Start the game</button>
+      <div class="muted" style="font-size:.85em">Up to 16 players. 10 questions plus a bonus. About 15 minutes.</div></div></div>`;
+  }else if(ph==='intro'){
+    h=`<div class="intro"><div class="muted">Question ${H.qi+1} of 10</div><div class="g f">${GR[q.grade]} Grade</div><div class="s f">${esc(q.subj)}</div><div class="muted">Worth up to ${q.grade*100} points</div></div>`;
+  }else if(ph==='question'||ph==='final'){
+    const n=H.ans.size,lv=live().length;
+    h=`<div class="qhead"><span class="tag">${ph==='final'?'5th Grade Bonus':GR[q.grade]+' Grade'} &middot; ${esc(q.subj)}</span><span class="muted">${ph==='final'?'Bets are locked':'Question '+(H.qi+1)+' of 10'}</span><span class="f" id="ttxt" style="font-size:1.6em"></span></div>
+      <div class="qtext">${esc(q.text)}</div>${optsHTML(q,false)}
+      <div class="tbar" id="tbar"><i></i></div>
+      <div class="ans"><span>${n} of ${lv} answered</span>${list().filter(p=>H.ans.has(p.key)).map(p=>chip(p)).join('')}</div>`;
+  }else if(ph==='reveal'||ph==='freveal'){
+    const counts=[0,0,0,0];for(const a of H.ans.values())counts[a.c]++;
+    const res=ranked().map(p=>{const l=p.last||{};const t=ph==='freveal'?(l.ok?`<em> +${fmt(l.wager)}</em>`:`<em class="no"> -${fmt(l.wager)}</em>`):(l.ok?`<em> +${l.pts}</em>`:l.saved?`<em> Saved +${l.pts}</em>`:`<em class="no"> ${l.answered?'Wrong':'No answer'}</em>`);return chip(p,t);}).join('');
+    h=`<div class="qhead"><span class="tag">${ph==='freveal'?'5th Grade Bonus':GR[q.grade]+' Grade'} &middot; ${esc(q.subj)}</span><span class="f ok" style="font-size:1.3em">Answer: ${L[q.ans]}. ${esc(q.opts[q.ans])}</span></div>
+      <div class="qtext" style="font-size:1.9em">${esc(q.text)}</div>${optsHTML(q,true,counts)}<div class="res">${res}</div>`;
+  }else if(ph==='scores'){
+    const rk=ranked(),top=Math.max(1,...rk.map(p=>p.score));
+    h=`<h2 style="font-size:2.4em">Scoreboard <span class="muted" style="font-size:.5em">after question ${H.qi+1} of 10</span></h2><div class="lb">${rk.slice(0,10).map((p,i)=>{const d=p.score-p.prev;return `<div class="lbr"><span class="rk">${i+1}</span><div class="bar" style="width:${Math.max(18,p.score/top*100)}%;background:${p.color};color:var(--ink)">${esc(p.name)}</div><span class="sc">${fmt(p.score)} ${d?`<span class="delta">+${d}</span>`:''}</span></div>`;}).join('')}</div>`;
+  }else if(ph==='wager'){
+    h=`<div class="intro"><div class="g f" style="font-size:4.5em">5th Grade Bonus</div><div class="s f">${esc(q.subj)}</div>
+      <div style="font-size:1.3em">Bet some of your points on your phone.<br>Right answer: win your bet. Wrong answer: lose it.</div>
+      <div class="f" id="ttxt" style="font-size:1.6em"></div><div class="tbar" id="tbar" style="width:min(100%,900px);justify-self:center"><i></i></div>
+      <div class="ans" style="justify-content:center">${list().map(p=>chip(p,H.wagers.has(p.key)?' <em style="font-style:normal;color:var(--ok)">Locked</em>':'')).join('')}</div></div>`;
+  }else if(ph==='end'){
+    const rk=ranked(),[a,b2,c]=rk;
+    const pod=(p,cl)=>p?`<div class="pod ${cl}"><b>${esc(p.name)}</b><span>${fmt(p.score)}</span><span class="verd">${smarter(p)?'Smarter than a 5th grader!':'Not smarter than a 5th grader'}</span></div>`:'<div></div>';
+    h=`<h2 style="font-size:2.6em;text-align:center">Final Results</h2><div class="podium">${pod(b2,'p2')}${pod(a,'p1')}${pod(c,'p3')}</div>
+      <div class="lb">${rk.slice(3,12).map((p,i)=>`<div class="lbr" style="font-size:1em"><span class="rk">${i+4}</span><span>${esc(p.name)} <span class="muted">${smarter(p)?'Smarter!':'Not smarter'}</span></span><span class="sc">${fmt(p.score)}</span></div>`).join('')}</div>
+      <div class="muted" style="text-align:center;font-size:.85em">To be smarter than a 5th grader: get at least 7 of 10 right AND win the bonus question.</div>
+      <button class="btn" id="againBtn" style="justify-self:center;font-size:1.3em;padding:.5em 1.4em">Play again</button>`;
+  }
+  b.innerHTML=h;
+  if(ph==='lobby'&&H.code&&typeof QRCode!=='undefined'){try{new QRCode($('#qr'),{text:joinURL(),width:512,height:512,colorDark:'#0b1834',colorLight:'#ffffff'});}catch(e){}}
+  const sb=$('#startBtn');if(sb)sb.onclick=()=>{initAudio();startGame();};
+  const ab=$('#againBtn');if(ab)ab.onclick=toLobby;
+  hostTick();
+}
+$('#hNext').onclick=advance;
+$('#hAuto').onclick=()=>{H.auto=!H.auto;$('#hAuto').textContent='Auto advance: '+(H.auto?'On':'Off');if(H.auto&&H.hold){H.hold=false;H.endsAt=Math.max(H.endsAt,Date.now()+2000);}renderHost();};
+$('#hMute').onclick=()=>{mute=!mute;$('#hMute').textContent='Sound: '+(mute?'Off':'On');};
+$('#hFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(e){}};
+let endArm=0;
+$('#hEnd').onclick=()=>{if(Date.now()-endArm<3000){toLobby();$('#hEnd').textContent='End game';}else{endArm=Date.now();$('#hEnd').textContent='Tap again to end';setTimeout(()=>$('#hEnd').textContent='End game',3000);}};
+
+/* ================= PLAYER ================= */
+let P=null;
+function joinStart(code,name){
+  initAudio();
+  P={code,name,peer:null,conn:null,s:null,armed:false,peekMsg:'',tries:0,deadline:0,lastQ:-2,sent:-1,dead:false};
+  ss('lt5g',JSON.stringify({code,name}));
+  show('play');$('#pname').textContent=name;$('#pscore').textContent='';$('#prank').textContent='';
+  pcard(`<h2>Connecting...</h2><p class="muted">Looking for room ${esc(code)}.</p>`);
+  connectPlayer();
+}
+function pcard(h){$('#pcard').innerHTML=h;}
+function connectPlayer(){
+  if(P.dead)return;
+  if(P.peer){try{P.peer.destroy();}catch(e){}}
+  if(typeof Peer==='undefined'){fail('The game network did not load. Check your internet and try again.');return;}
+  const peer=new Peer();P.peer=peer;
+  peer.on('open',()=>{
+    if(peer!==P.peer)return;
+    const conn=peer.connect(PREFIX+P.code,{reliable:true});P.conn=conn;
+    const ft=setTimeout(()=>{if(peer===P.peer&&!conn.open)retry('Still looking for the game...');},9000);
+    conn.on('open',()=>{clearTimeout(ft);if(peer!==P.peer)return;P.tries=0;conn.send({t:'join',name:P.name});});
+    conn.on('data',m=>{if(peer===P.peer)onPlayData(m);});
+    conn.on('close',()=>{if(peer===P.peer)retry('Lost connection. Reconnecting...');});
+  });
+  peer.on('error',e=>{
+    if(peer!==P.peer)return;
+    if(e.type==='peer-unavailable'&&!P.s){fail('No game found with code '+P.code+'. Check the code on the big screen.');return;}
+    retry('Connection problem. Reconnecting...');
+  });
+}
+function retry(msg){
+  if(P.dead)return;clearTimeout(P.rt);P.tries++;
+  if(P.tries>15){fail('Could not reconnect to the game. Try joining again.');return;}
+  const ban=$('#pban');if(ban)ban.textContent=msg;else $('#pcard').insertAdjacentHTML('afterbegin',`<div class="banner" id="pban">${esc(msg)}</div>`);
+  P.rt=setTimeout(connectPlayer,2500);
+}
+function fail(msg){
+  if(P){P.dead=true;clearTimeout(P.rt);try{P.peer&&P.peer.destroy();}catch(e){}}
+  show('join');$('#jerr').hidden=false;$('#jerr').textContent=msg;
+}
+function onPlayData(m){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='error'){fail(m.msg||'Could not join.');return;}
+  if(m.t==='peek'){P.peekMsg=m.none?'Nobody has answered yet. Your Peek was not used. Try again in a moment.':`${L[m.top]} is the most popular so far (${m.pct}% of ${m.n} answer${m.n>1?'s':''}).`;renderPlay();return;}
+  if(m.t==='state'){
+    if(m.qi!==P.lastQ||m.phase==='lobby'){P.armed=false;P.peekMsg='';P.sent=-1;P.lastQ=m.qi;}
+    if(m.phase==='wager'&&(!P.s||P.s.phase!=='wager'))P.wv=Math.min(m.wmax,Math.round(m.wmax/2/50)*50);
+    P.s=m;P.deadline=Date.now()+m.remaining;renderPlay();
+  }
+}
+function tsend(m){try{if(P.conn&&P.conn.open){P.conn.send(m);return true;}}catch(e){}return false;}
+function renderPlay(){
+  const s=P.s;if(!s)return;
+  $('#pname').textContent=s.name;$('#pscore').textContent=fmt(s.score)+' pts';
+  $('#prank').textContent=s.phase==='lobby'?'':`#${s.rank} of ${s.n}`;
+  const q=s.q;let h='';
+  if(s.phase==='lobby'){
+    h=`<h2>You're in, ${esc(s.name)}!</h2><p>Watch the big screen. The game starts when the host taps Start.</p>
+      <div class="note"><b>Peek:</b> see the room's most popular answer, once per game.<br><b>Save:</b> turn it on before you answer. If you're wrong, you still get half points. Once per game.</div>`;
+  }else if(s.phase==='intro'){
+    h=`<p class="muted">Question ${q.num} of 10</p><div class="big">${GR[q.grade]} Grade</div><h2>${esc(q.subj)}</h2><p>Get ready...</p>`;
+  }else if(s.phase==='question'||s.phase==='final'){
+    const done=s.my||P.sent===s.qi;
+    h=`<div class="tbar" id="ptbar"><i></i></div><div class="pq">${esc(q.text)}</div>`;
+    if(done){
+      const c=s.my?s.my.c:P.pick;
+      h+=`<div class="pbtns">${q.opts.map((o,i)=>`<div class="pbtn ${OC[i]} ${i===c?'picked':'dim'}" style="border-radius:14px;padding:10px 14px"><span class="L">${L[i]}</span>${esc(o)}</div>`).join('')}</div>
+        <div class="note">${s.my?'Locked in! '+(s.my.save?'Save is on for this one. ':'')+'Waiting for everyone...':'Sending...'}</div>`;
+    }else{
+      h+=`<div class="pbtns">${q.opts.map((o,i)=>`<button class="pbtn ${OC[i]}" data-c="${i}"><span class="L">${L[i]}</span>${esc(o)}</button>`).join('')}</div>`;
+      if(s.phase==='question')h+=`<div class="life"><button class="ghost" id="peekB" ${s.peek?'':'disabled'}>${s.peek?'Peek (1 left)':'Peek used'}</button>
+        <button class="ghost ${P.armed?'on':''}" id="saveB" ${s.save?'':'disabled'}>${!s.save?'Save used':P.armed?'Save is ON':'Save: off'}</button></div>
+        ${P.peekMsg?`<div class="note">${esc(P.peekMsg)}</div>`:''}`;
+      else h+=`<div class="note">Your bet: ${fmt(s.wager||0)} points. No Peek or Save on the bonus.</div>`;
+    }
+  }else if(s.phase==='reveal'||s.phase==='freveal'){
+    const l=s.last||{},fin=s.phase==='freveal';
+    h=`<div class="big ${l.ok?'ok':'no'}">${l.ok?'Correct!':l.saved?'Saved!':l.answered?'Not quite':'Time ran out'}</div>
+      <h2>${fin?(l.ok?'+':'')+fmt(l.pts)+' points':l.pts?'+'+l.pts+' points':'0 points'}</h2>
+      <p>The answer was <b>${L[q.ans]}. ${esc(q.opts[q.ans])}</b></p>${l.saved?'<div class="note">Your Save gave you half points.</div>':''}`;
+  }else if(s.phase==='scores'){
+    h=`<p class="muted">After question ${s.qi+1} of 10</p><div class="big">#${s.rank}</div><h2>${fmt(s.score)} points</h2><p>Look at the big screen for the scoreboard.</p>`;
+  }else if(s.phase==='wager'){
+    if(s.wager!==null)h=`<div class="big">Bet locked</div><h2>${fmt(s.wager)} points</h2><p>Subject: ${esc(q.subj)}. The question is coming up!</p>`;
+    else{const v=Math.min(P.wv??0,s.wmax);
+      h=`<div class="tbar" id="ptbar"><i></i></div><div class="big" style="font-size:34px">5th Grade Bonus</div><p>Subject: <b>${esc(q.subj)}</b>. How many points will you bet?</p>
+      <div class="big" id="wv">${fmt(v)}</div><input type="range" id="wr" min="0" max="${s.wmax}" step="10" value="${v}" aria-label="Bet amount">
+      <div class="wbtns">${[0,.25,.5,1].map(f=>`<button class="ghost" data-w="${Math.round(s.wmax*f/10)*10}">${f===1?'All in':f?f*100+'%':'Nothing'}</button>`).join('')}</div>
+      <button class="btn" id="wlock">Lock my bet</button>${s.score<500?'<div class="note">Low on points? You can still bet up to 500.</div>':''}`;}
+  }else if(s.phase==='end'){
+    h=`<div class="big">#${s.rank} of ${s.n}</div><h2>${fmt(s.score)} points</h2>
+      <div class="verdict f ${s.smart?'ok':'no'}">${s.smart?'You ARE smarter than a 5th grader!':'"I am not smarter than a 5th grader."'}</div>
+      <p>You got ${s.correct} of 10 right${s.finalOk?' and won the bonus':', and missed the bonus'}.</p><p class="muted">Want another round? The host can tap Play again.</p>`;
+  }
+  pcard(h);
+  for(const btn of document.querySelectorAll('#pcard [data-c]'))btn.onclick=()=>{const c=+btn.dataset.c;if(tsend({t:'answer',q:s.qi,choice:c,save:P.armed})){P.sent=s.qi;P.pick=c;renderPlay();}};
+  const pb=$('#peekB');if(pb)pb.onclick=()=>{P.peekMsg='Peeking...';tsend({t:'peek'});renderPlay();};
+  const sv=$('#saveB');if(sv)sv.onclick=()=>{P.armed=!P.armed;renderPlay();};
+  const wr=$('#wr');if(wr){wr.oninput=()=>{P.wv=+wr.value;$('#wv').textContent=fmt(P.wv);};
+    for(const b of document.querySelectorAll('#pcard [data-w]'))b.onclick=()=>{P.wv=+b.dataset.w;wr.value=P.wv;$('#wv').textContent=fmt(P.wv);};
+    $('#wlock').onclick=()=>tsend({t:'wager',amount:P.wv??0});}
+  playTick();
+}
+function playTick(){const t=$('#ptbar');if(!t||!P||!P.s)return;const left=P.deadline-Date.now();t.firstElementChild.style.width=Math.max(0,left/(P.s.dur||1)*100)+'%';t.classList.toggle('low',left<5000);}
+setInterval(()=>{if(P)playTick();},200);
+
+/* ================= start-up ================= */
+$('#goHost').onclick=hostStart;
+$('#goJoin').onclick=()=>{show('join');$('#jerr').hidden=true;try{const v=JSON.parse(ss('lt5g')||'null');if(v&&!$('#jname').value)$('#jname').value=v.name;}catch(e){}setTimeout(()=>$('#jcode').focus(),50);};
+$('#jback').onclick=()=>show('home');
+$('#jcode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);};
+$('#jform').onsubmit=e=>{e.preventDefault();const code=$('#jcode').value.toUpperCase().replace(/[^A-Z]/g,''),name=cleanName($('#jname').value);
+  if(code.length!==4){$('#jerr').hidden=false;$('#jerr').textContent='The room code has 4 letters.';return;}
+  if(!name){$('#jerr').hidden=false;$('#jerr').textContent='Please type a nickname.';return;}
+  $('#jerr').hidden=true;joinStart(code,name);};
+const pre=(new URLSearchParams(location.search).get('join')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+if(pre){$('#jcode').value=pre;$('#goJoin').onclick();setTimeout(()=>$('#jname').focus(),60);}else show('home');
+}
+</script>
+</body>
+</html>
